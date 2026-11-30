@@ -1,4 +1,4 @@
-VERSION "euro5plus-road-data-1-2026-11-30"
+VERSION "euro5plus-road-data-1-2026-12-01"
 
 
 NS_ :
@@ -134,6 +134,10 @@ BO_ 1889 Hyp_State_761: 8 Unknown
 BO_ 1890 Hyp_Unknown_762: 8 Unknown
  SG_ Hyp_Unused_Zero : 7|64@0+ (1,0) [0|0] "" Observer
 
+BO_ 1891 Match_QS_763: 8 ECU
+ SG_ Hyp_B4_Field : 32|8@1+ (1,0) [0|255] "" Observer
+ SG_ Match_QS_Shift_Transient : 48|8@1+ (1,0) [0|255] "" Observer
+
 BO_ 1892 Hyp_Power_764: 8 ECU
  SG_ Hyp_Voltage_State : 7|24@0+ (1,0) [0|16777215] "" Observer
 
@@ -173,10 +177,10 @@ BO_ 2024 Hyp_UDS_Resp_7E8: 8 ECU
  SG_ Hyp_UDS_Resp_Payload : 15|56@0+ (1,0) [0|0] "" Observer
 
 
-CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-11-30). Not OEM ground truth. Contains only observations and verification results from the non-public first road dataset and its diagnostic responses.";
+CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-12-01). Not OEM ground truth. Contains only observations and verification results from the non-public first road dataset and its diagnostic responses. Target bike has quick shifter.";
 CM_ BO_ 636 "MATCH: RPM raw*100/256 against 61 01 (MAE about 3 rpm); B2 rear wheel pulses; shift gear B4 bits0-2; ECU gear B3 bits5-7. The former B3 bit5=sidestand claim is rejected. Remaining fields are unverified.";
-CM_ BO_ 675 "PLACEHOLDER: nearly fixed when stopped.";
-CM_ BO_ 899 "NEG on this target tap: fixed in the first road dataset. Do not use as vehicle speed or brake.";
+CM_ BO_ 675 "NEG on this tap: fixed 00 08 00... throughout the first road dataset. Leave unused.";
+CM_ BO_ 899 "NEG on this tap: fixed 00 FF FF 00 00 00 00 10 throughout the first road dataset. Do not use as vehicle speed or brake.";
 CM_ BO_ 1298 "MATCH: coolant B0 + ambient/IAT B1; T=B*0.625-30.";
 CM_ SG_ 1298 Match_Coolant_Temp "MATCH coolant C = B0*0.625-30. Meter LowTemp below 40C.";
 CM_ SG_ 1298 Match_Air_Temp "MATCH ambient/IAT C = B1*0.625-30.";
@@ -190,17 +194,19 @@ CM_ BO_ 1879 "HYP: lighting; high-beam NOT confirmed (HW). Indicators not seen o
 CM_ BO_ 1880 "HYP strong: contains measured TPS candidate raw=(B0hi<<8)|B2 and APS candidate raw=(B7lo<<12)|(B6lo<<8)|B5. Roles correlate in the first road dataset; percent scale is not accepted.";
 CM_ BO_ 1881 "HYP strong: commanded TPS candidate raw=(B0hi<<4)|B2hi. Leads 0x758 measured TPS by one 50ms sample, r about 0.989. Percent scale is not accepted.";
 CM_ BO_ 1889 "HYP state vector with about 13 payloads at 10Hz. It is not continuous wheel speed. Meaning remains unverified.";
-CM_ BO_ 1890 "NEG on this tap (always zero in the first road dataset).";
+CM_ BO_ 1890 "NEG on this tap (always zero in the first road dataset). Leave unused.";
+CM_ BO_ 1891 "MATCH B6: QS shift transient. 01=steady/in-gear, 02=upshift pulse ~0.1-0.2s, 03=downshift pulse. Rare with clutch-assisted shifts. B4 often 0x80; meaning unverified (not ECO/lugging).";
 CM_ BO_ 1892 "MATCH: battery/charging voltage. NOT fuel level (NEG).";
 CM_ BO_ 1893 "MATCH front wheel speed 10Hz. raw=Top*4096+Hi*256+Mid*16+Lo; km/h=raw/100. B1 bits0-2=ECU gear echo. Rear-to-front stand copy remains HYP.";
 CM_ BO_ 1897 "HYP fuel internal state, not literal dash segments. B1 low nibble changed 5 to 4 to 3; dash changed 6 to 5 during the first road dataset. B4 changed 00 to 30 to B0. Requires timed dash transition/refuel/reserve anchors.";
 CM_ BO_ 1898 "MATCH nibble copies of 0x512 temperatures. water raw=(B2lo<<4)|B5lo; air raw=(B0hi<<4)|B2hi; T=raw*0.625-30.";
 CM_ BO_ 1901 "HYP 2Hz state frame. Meaning remains unverified.";
 CM_ BO_ 1902 "HYP fixed frame in the first road dataset: B1=00 and B2=10. Meaning remains unverified.";
-CM_ BO_ 2016 "OBS: UDS requests from CCU.";
-CM_ BO_ 2024 "UDS/ISO-TP response transport. MATCH: 61 48 odometer 0.1 km/count; 61 01 RPM, speed and coolant fields. Former CF22 fuel counter is rejected as a coolant misread; no accumulated fuel was found in 61 01.";
+CM_ BO_ 2016 "OBS: UDS requests from CCU. On-road dump: 10 03, 21 01, 21 48, 3E 80, and Flow Control 30 00 00. No Mode 01 PID and no UDS 22 in this dump.";
+CM_ BO_ 2024 "UDS/ISO-TP response transport. MATCH: 61 48 odometer 0.1 km/count; 61 01 FF length 0x23 with 33 data bytes D0-D32 (RPM D0-D1, speed D2, coolant D14-D15). D9 is MAP candidate for speed-density fuel HYP. Former CF22 fuel counter is rejected; no broadcast accumulated fuel found.";
 
 VAL_ 636 Match_Shift_Gear 0 "N" 1 "Gear1" 2 "Gear2" 3 "Gear3" 4 "Gear4" 5 "Gear5" 6 "Gear6" 7 "Between" ;
 VAL_ 636 Match_ECU_Gear 0 "N_or_off" 1 "Gear1" 2 "Gear2" 3 "Gear3" 4 "Gear4" 5 "Gear5" 6 "Gear6" ;
 VAL_ 636 Hyp_Starter_Bit 0 "OFF_hyp" 1 "Cranking_hyp" ;
 VAL_ 1879 Hyp_B6_Field 0 "OFF_or_unknown" 3 "ON_unconfirmed" ;
+VAL_ 1891 Match_QS_Shift_Transient 1 "Steady_or_in_gear" 2 "Upshift_pulse" 3 "Downshift_pulse" ;
