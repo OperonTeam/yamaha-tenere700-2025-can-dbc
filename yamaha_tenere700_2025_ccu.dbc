@@ -1,4 +1,4 @@
-VERSION "euro5plus-road-data-2-2026-12-14-r4"
+VERSION "euro5plus-road-data-2-2026-12-14-r3"
 
 
 NS_ :
@@ -196,7 +196,7 @@ BO_ 2024 T7_UDS_Resp_7E8: 8 ECU
  SG_ Hyp_UDS_Resp_Payload : 15|56@0+ (1,0) [0|0] "" Observer
 
 
-CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-12-14 r4). Not OEM ground truth. Passive listen-only on 2025 T7 Euro5+ (quick shifter, no cruise). Road datasets: first road (2026-11) + second road FDR00026 (2026-12).";
+CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-12-14 r3). Not OEM ground truth. Passive listen-only on 2025 T7 Euro5+ (quick shifter, no cruise). Road datasets: first road (2026-11) + second road FDR00026 (2026-12).";
 CM_ BO_ 636 "MATCH: rpm=raw(B0B1 BE16)*100/256 (reject raw*0.4); vs 61 01 MAE ~3 rpm and 5th/6th gear speed cross-check. B2 rear pulses. shiftGear=B4&0x1F (0=N,1-6,7=between; bit5=road flag HYP). ECU gear B3 bits5-7. B3 bit5 sidestand NEG.";
 CM_ BO_ 675 "NEG on this tap: fixed 00 08 00 00 00 00 00 00 throughout the first road dataset. Leave unused.";
 CM_ BO_ 899 "NEG on this tap: fixed 00 FF FF 00 00 00 00 10 throughout the first road dataset. Not vehicle speed or brake.";

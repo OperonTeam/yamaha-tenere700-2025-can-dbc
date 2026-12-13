@@ -2,9 +2,9 @@
 
 本リポジトリは、2025年式 **Yamaha Ténéré 700（Euro5+ 規制対応 / 6.3インチ TFT メーター搭載 / YCC-T 電子制御スロットル世代）** の CCU（コミュニケーションコントロールユニット）コネクタにおいて受動的に観測した CAN 通信の独自解析ドキュメント、ならびに各種解析ツール向けの CANdb（DBC）定義ファイルを提供するものです。
 
-本ドキュメントに記載しているすべての情報は、作者自身の車両から記録した停車データおよび「第一回実車走行データ」を正本（根拠資料）として整理しています。各項目の信頼性や確定度合いを誤解なく把握していただけるよう、すべての信号および仮説に対して現在の調査状況を明記しています。なお、解析の元となった生ログファイルは本リポジトリには含まれておりません（非公開とします）。また、本ドキュメントはヤマハ発動機株式会社による公式の OEM 仕様書ではありません。検証対象となった実測車両は**クイックシフター装備車**です。
+本ドキュメントに記載しているすべての情報は、作者自身の車両から記録した停車データおよび「第一回実車走行データ」を正本（根拠資料）として整理しています。各項目の信頼性や確定度合いを誤解なく把握していただけるよう、すべての信号および仮説に対して現在の調査状況を明記しています。なお、解析の元となった生ログファイルは本リポジトリには含まれておりません（非公開とします）。また、本ドキュメントはヤマハ発動機株式会社による公式の OEM 仕様書ではありません。検証対象となった実測車両は**クイックシフター、グリップヒーター装備車**です。
 
-> This repository provides an independently researched CAN bus specification manual and DBC definition for the **2025+ Euro5+ Yamaha Ténéré 700** (6.3-inch TFT / YCC-T generation), observed passively at the CCU connector. The source of truth consists solely of stationary and on-road captures recorded from the target vehicle (equipped with a **quick shifter**). This is not an official OEM specification.
+> This repository provides an independently researched CAN bus specification manual and DBC definition for the **2025+ Euro5+ Yamaha Ténéré 700** (6.3-inch TFT / YCC-T generation), observed passively at the CCU connector. The source of truth consists solely of stationary and on-road captures recorded from the target vehicle (equipped with a **quick shifter** and **grip heater**). This is not an official OEM specification.
 
 ---
 
@@ -54,7 +54,7 @@
 
 | 項目 | 構成および条件の詳細 |
 | :--- | :--- |
-| 対象車両 | 2025年式 Yamaha Ténéré 700（Euro5+ 規制対応・クイックシフター装備車・クルーズコントロール非装備） |
+| 対象車両 | 2025年式 Yamaha Ténéré 700（Euro5+ 規制対応・クイックシフター／グリップヒーター装備車・クルーズコントロール非装備） |
 | 接続ポイント（タップ位置） | CCU コネクタの Y 分岐ケーブルによる相乗り接続（受信専用・Listen-Only モードで観測） |
 | 根拠データ（正本） | 非公開の停車データ・**第一回実車走行**（約 47.5 分・約 32.6 km）・**第二回実車走行 FDR00026**（2026-12-13、約 107 分、高速区間・全開操作・**グリップヒーター／PWR 操作**・Y-CONNECT 未接続） |
 | 診断通信の観測状況 | Y-CONNECT 接続時は走行中に CCU が `21 01`／`21 48` を周期要求（第一回走行）。**Y-CONNECT 未接続**（FDR00026）では `0x7E0` は Tester Present（`3E 80`）のみで **`0x7E8` は 0 件**。標準 Mode `01` PID および UDS `22` は第一回走行でも 0 件。 |
@@ -426,8 +426,7 @@ fuel_Lph = (fuel_g_s / rho_fuel) * 3600.0
 
 | 日付 | 主な改訂内容 |
 | :--- | :--- |
-| **2026-12-14（改訂 4）** | **グリップヒーター MATCH**：**`0x76B` B4 下位2bit**（OFF+3 段階）・**`0x76A` B4**（カスタム 1–10）。DBC に `0x76B` ボックス追加。§6.7 新設。`2026-12-14-r4`。 |
-| **2026-12-14（改訂 3）** | 第二回走行 FDR00026 を根拠に追加。**RPM 式 `×100/256` 確定**（`×0.4` 不採用）。**`0x759` APS・`0x758` TPS** の **Byte 0 % 換算**を検証完了（全閉 23/16・全開 247/255）。**`0x763` QS** をパネル表示と突合して更新（B6 許可／NotReady・B4 bit7）。**`0x76E` PWR** SPORT/EXPLORE を検証完了。DBC を `2026-12-14-r3` に更新。 |
+| **2026-12-14（改訂 3）** | 第二回走行 FDR00026 を根拠に追加。**RPM 式 `×100/256` 確定**（`×0.4` 不採用）。**`0x759` APS・`0x758` TPS** の **Byte 0 % 換算**を検証完了（全閉 23/16・全開 247/255）。**`0x763` QS** をパネル表示と突合（B6 許可／NotReady・B4 bit7）。**`0x76E` PWR** SPORT/EXPLORE。**グリップヒーター MATCH**：**`0x76B` B4 下位2bit**（OFF+3 段階）・**`0x76A` B4**（カスタム 1–10）。DBC に `0x76B` 追加・§6.7。`2026-12-14-r3`。 |
 | **2026-12-01（改訂 2）** | `61 01` の解析結果を全面更新（**D19＝変速ギアを検証完了**、**D3–D4＝噴射パルス幅**・**D16＝吸気負圧**・**D26＝燃料系ステータス**・**D27＝計算負荷**を有力仮説として整理、旧 D26–D27 16bit 説を棄却）。燃料消費推定を「噴射パルス幅方式」および「計算負荷方式」の 2 方式へ改訂。ブロードキャスト信号の推定を追加・更新（`0x757` 燃料カット／ニュートラル停車アイドル・旧灯火説棄却、`0x75F` パワー増量、`0x759` 増量段・暖機補正段・点火進角帯、`0x769` 暖機ステージおよび **Byte 4 bit7＝純正燃料計「満タン→1セグメント減」有力候補**、`0x750`/`0x751`/`0x755`/`0x760`/`0x763` B4/`0x76D` の補足）。ドキュメント全体をマニュアル向けの丁寧かつ説明的な日本語表記へ全面改稿。 |
 | 2026-12-01（初版） | クイックシフター `0x763` Byte 6 の検証完了、`0x7E0`/`0x7E8` の通信内容詳述、D9 MAP による燃料消費仮説の追記、固定値 ID の除外（NEG）整理を実施。 |
 | 2026-11-30 | 第一回実車走行データの解析結果に基づき、車速・回転数・ギア・温度・オドメーター等の資料を更新。 |
