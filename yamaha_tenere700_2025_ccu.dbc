@@ -43,7 +43,7 @@ BO_ 636 T7_ECU_Status_27C: 7 ECU
  SG_ Match_ECU_Gear : 29|3@1+ (1,0) [0|7] "" Observer,CCU,TFT
  SG_ Match_Shift_Gear : 32|3@1+ (1,0) [0|7] "" Observer,CCU,TFT
  SG_ Hyp_B4_Bit5 : 37|1@1+ (1,0) [0|1] "" Observer
- SG_ Hyp_B4_Bits6_7 : 38|2@1+ (1,0) [0|3] "" Observer
+ SG_ Match_PWR_Mode_B4Bits67 : 38|2@1+ (1,0) [0|3] "" Observer,CCU,TFT
  SG_ Hyp_B6_Bit7 : 55|1@1+ (1,0) [0|1] "" Observer
 
 BO_ 675 Hyp_Unknown_2A3: 8 ECU
@@ -55,6 +55,7 @@ BO_ 899 Hyp_Unknown_383: 8 ECU
 BO_ 1298 T7_Temperature_512: 4 ECU
  SG_ Match_Coolant_Temp : 7|8@0+ (0.625,-30) [-30|129.375] "degC" Observer
  SG_ Match_Air_Temp : 15|8@0+ (0.625,-30) [-30|129.375] "degC" Observer
+ SG_ Hyp_FrontRear_Slip_B2 : 23|8@0+ (1,0) [0|255] "" Observer
  SG_ Hyp_B3_Field : 31|8@0+ (1,0) [0|255] "" Observer
 
 BO_ 1418 Hyp_CCU_Clock_58A: 8 CCU
@@ -197,10 +198,10 @@ BO_ 2024 T7_UDS_Resp_7E8: 8 ECU
 
 
 CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-12-14 r3). Not OEM ground truth. Passive listen-only on 2025 T7 Euro5+ (quick shifter, no cruise). Road datasets: first road (2026-11) + second on-road dataset (2026-12).";
-CM_ BO_ 636 "MATCH: rpm=raw(B0B1 BE16)*100/256 (reject raw*0.4); vs 61 01 MAE ~3 rpm and 5th/6th gear speed cross-check. B2 rear pulses. shiftGear=B4&0x1F (0=N,1-6,7=between; bit5=road flag HYP). ECU gear B3 bits5-7. B3 bit5 sidestand NEG.";
+CM_ BO_ 636 "MATCH: rpm=raw(B0B1 BE16)*100/256 (reject raw*0.4); vs 61 01 MAE ~3 rpm and 5th/6th gear speed cross-check. B2 rear pulses. shiftGear=B4&0x1F (0=N,1-6,7=between; bit5=road flag HYP). ECU gear B3 bits5-7. B3 bit5 sidestand NEG. MATCH PWR: B4 bits6-7 (>>6) 0=SPORT 1=EXPLORE, mirrors 0x76E B1 (second road).";
 CM_ BO_ 675 "NEG on this tap: fixed 00 08 00 00 00 00 00 00 throughout the first road dataset. Leave unused.";
 CM_ BO_ 899 "NEG on this tap: fixed 00 FF FF 00 00 00 00 10 throughout the first road dataset. Not vehicle speed or brake.";
-CM_ BO_ 1298 "MATCH: coolant B0 and ambient/IAT B1; T_degC = raw*0.625 - 30.";
+CM_ BO_ 1298 "MATCH: coolant B0 and ambient/IAT B1; T_degC = raw*0.625 - 30. HYP (second road): B2=0/1 front-rear slip detect pulse (NOT traction intervention; rear-front speed peak 0.7-1.2s earlier). B3 unassigned.";
 CM_ SG_ 1298 Match_Coolant_Temp "MATCH coolant C = B0*0.625 - 30. Dash displays LowTemp below 40 degC.";
 CM_ SG_ 1298 Match_Air_Temp "MATCH ambient/IAT C = B1*0.625 - 30.";
 CM_ BO_ 1418 "MATCH: Y-Connect clock (synchronized from CCU). All-zero may indicate unsynced state.";
@@ -225,10 +226,12 @@ CM_ BO_ 1898 "MATCH nibble copies of 0x512 temperatures. water raw=(B2lo<<4)|B5l
 CM_ BO_ 1899 "MATCH (second road): B4 lower 2 bits = grip heater joystick OFF(0) + 3 stages(1/2/3), bidirectional wrap. B0 high nibble tracks coolant band (thermal HYP, not fuel level). Former monotonic 0x760 stage hypothesis NEG.";
 CM_ BO_ 1901 "NEG cruise control (not equipped on target bike). HYP (2Hz): B6=0x04 appears only during cold (<50 degC) neutral stop; 0x06=normal; 0x05=short driving pulse.";
 CM_ BO_ 1902 "MATCH (2Hz): B1 PWR mode 00=SPORT, 01=EXPLORE (second road operator log). Mirrors 0x27C B4 bits6-7.";
-CM_ BO_ 2016 "OBS: UDS requests from CCU (passive listen-only; no TX needed). Observed on road: 10 03, 21 01, 21 48, 3E 80, and ISO-TP Flow Control 30 00 00. Mode 01 PID and UDS 22 were 0 frames.";
-CM_ BO_ 2024 "UDS/ISO-TP response transport. MATCH: 61 48 odometer (0.1 km/count); 61 01 (len 0x23, 33 data bytes D0-D32): D0-D1 RPM, D2 speed, D14-D15 coolant (raw/256-30), D19 gear (D19-128). HYP strong: D3-D4 injection pulse width (floor ~309=dead time), D16 intake vacuum, D26 fuel status (1=cold OL, 2=CL, 4=DFCO/enrich OL), D27 calculated load (/255). Fuel estimation by PW (D3-D4) and Load (D26/D27) agree at r~0.98 (~2% total diff); awaits real-world calibration. Former D26-D27 16-bit PW and CF22 fuel counter claims are rejected (NEG).";
+CM_ BO_ 2016 "OBS: UDS requests from CCU (passive listen-only; no TX needed). Road: with Y-CONNECT BLE to CCU: 10 03, 21 01, 21 48, 3E 80, ISO-TP FC 30 00 00. Without Y-CONNECT: only 3E 80 Tester Present (suppress response). Mode 01 PID and UDS 22 were 0 frames.";
+CM_ BO_ 2024 "UDS/ISO-TP response transport. 0x7E8 only when Y-CONNECT session active (21 01/21 48 cycles). MATCH: 61 48 odometer (0.1 km/count); 61 01 (len 0x23, 33 data bytes D0-D32): D0-D1 RPM, D2 speed, D14-D15 coolant (raw/256-30), D19 gear (D19-128). HYP strong: D3-D4 injection pulse width (floor ~309=dead time), D16 intake vacuum, D26 fuel status (1=cold OL, 2=CL, 4=DFCO/enrich OL), D27 calculated load (/255). Fuel estimation by PW (D3-D4) and Load (D26/D27) agree at r~0.98 (~2% total diff); awaits real-world calibration. Former D26-D27 16-bit PW and CF22 fuel counter claims are rejected (NEG).";
 
 VAL_ 636 Match_Shift_Gear 0 "N" 1 "Gear1" 2 "Gear2" 3 "Gear3" 4 "Gear4" 5 "Gear5" 6 "Gear6" 7 "Between" ;
+VAL_ 636 Match_PWR_Mode_B4Bits67 0 "SPORT" 1 "EXPLORE" ;
+VAL_ 1298 Hyp_FrontRear_Slip_B2 0 "No_slip_hyp" 1 "Slip_pulse_hyp" ;
 VAL_ 636 Match_ECU_Gear 0 "N_or_off" 1 "Gear1" 2 "Gear2" 3 "Gear3" 4 "Gear4" 5 "Gear5" 6 "Gear6" ;
 VAL_ 636 Hyp_Starter_Bit 0 "OFF_hyp" 1 "Cranking_hyp" ;
 VAL_ 1879 Hyp_Fuel_Cut_Flag 0 "Normal_hyp" 1 "Fuel_Cut_hyp" ;
