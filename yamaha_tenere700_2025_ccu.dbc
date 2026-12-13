@@ -207,7 +207,7 @@ CM_ SG_ 1298 Match_Air_Temp "MATCH ambient/IAT C = B1*0.625 - 30.";
 CM_ BO_ 1418 "MATCH: Y-Connect clock (synchronized from CCU). All-zero may indicate unsynced state.";
 CM_ BO_ 1425 "MATCH (stationary CCU log): phone/Y-Connect session. Absent in first road dataset.";
 CM_ BO_ 1434 "MATCH (stationary CCU log): navi/notification UTF-8 multi-frame. Absent in first road dataset.";
-CM_ BO_ 1872 "HYP (100Hz): fuel-map grid candidate. B3 high nibble=RPM band (r~0.95), B3 low nibble=enrichment stage (1/2 during enrichment), B7 low nibble=APS band (r~0.98). Not a fuel L/h signal.";
+CM_ BO_ 1872 "HYP (100Hz): fuel-map grid. Present on second road at same rate as 0x27C. B3hi=RPM band r~0.94 (nibbles 0-4 only; band edges overlap). B3lo 1/2 almost only during 0x75F enrich (enrich may still be 0). B7lo=APS band r~0.97. B2 near-uniform; B0 uses all values but skewed (not +1 counter / not XOR CS). Not L/h.";
 CM_ BO_ 1873 "HYP (100Hz): B6&0x60=0x60 in neutral-dominant periods and 0x20 in in-gear-dominant periods (clutch/N composite candidate). B2lo/B4hi correlate with RPM band (r~0.85), B3 correlates weakly with TPS.";
 CM_ BO_ 1877 "HYP (20Hz): B5 bit4 (0x10) acts as throttle gate (85% during enrichment, 3% during fuel cut). (B2,B6)=(0x10,0x01) appears only during closed-loop operation.";
 CM_ BO_ 1878 "MATCH rear wheel speed 20Hz. raw = Top*4096 + Hi*256 + Mid*16 + Lo; km/h = raw/100.";
