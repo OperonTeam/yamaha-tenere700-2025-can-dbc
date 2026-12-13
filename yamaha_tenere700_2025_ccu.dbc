@@ -1,4 +1,4 @@
-VERSION "euro5plus-road-data-1-2026-12-01-r2"
+VERSION "euro5plus-road-data-2-2026-12-14-r3"
 
 
 NS_ :
@@ -123,18 +123,13 @@ BO_ 1879 Hyp_ECU_757: 8 ECU
  SG_ Hyp_Fuel_Cut_Flag : 32|1@1+ (1,0) [0|1] "" Observer
  SG_ Hyp_Neutral_Stop_Idle : 48|2@1+ (1,0) [0|3] "" Observer
 
-BO_ 1880 Hyp_ECU_758: 8 ECU
- SG_ Hyp_TPS_Measured_Hi : 4|4@1+ (1,0) [0|15] "" Observer
- SG_ Hyp_TPS_Measured_Lo : 16|8@1+ (1,0) [0|255] "" Observer
- SG_ Hyp_APS_Lo : 40|8@1+ (1,0) [0|255] "" Observer
- SG_ Hyp_APS_Mid : 48|4@1+ (1,0) [0|15] "" Observer
- SG_ Hyp_APS_Hi : 56|4@1+ (1,0) [0|15] "" Observer
+BO_ 1880 T7_Throttle_TPS_758: 8 ECU
+ SG_ Match_TPS_Percent : 7|8@0+ (0.41841004184,-6.69456066946) [0|100] "%" Observer,CCU,TFT
 
-BO_ 1881 Hyp_ECU_759: 8 ECU
- SG_ Hyp_TPS_Commanded_Hi : 4|4@1+ (1,0) [0|15] "" Observer
+BO_ 1881 T7_Throttle_APS_759: 8 ECU
+ SG_ Match_APS_Percent : 7|8@0+ (0.44642857143,-10.2678571429) [0|100] "%" Observer,CCU,TFT
  SG_ Hyp_Enrich_Stage_B1 : 8|8@1+ (1,0) [0|255] "" Observer
  SG_ Hyp_Warmup_Corr_B2Lo : 16|4@1+ (1,0) [0|15] "" Observer
- SG_ Hyp_TPS_Commanded_Lo : 20|4@1+ (1,0) [0|15] "" Observer
  SG_ Hyp_Ign_Advance_Band_B7 : 56|8@1+ (1,0) [0|255] "" Observer
 
 BO_ 1887 Hyp_ECU_75F: 8 ECU
@@ -152,8 +147,8 @@ BO_ 1890 Hyp_Unknown_762: 8 Unknown
  SG_ Hyp_Unused_Zero : 7|64@0+ (1,0) [0|0] "" Observer
 
 BO_ 1891 Match_QS_763: 8 ECU
- SG_ Hyp_Accel_Transient_B4 : 32|8@1+ (1,0) [0|255] "" Observer
- SG_ Match_QS_Shift_Transient : 48|8@1+ (1,0) [0|255] "" Observer
+ SG_ Match_QS_Enable_B4Bit7 : 39|1@1+ (1,0) [0|1] "" Observer,TFT
+ SG_ Match_QS_Shift_State_B6 : 48|8@1+ (1,0) [0|255] "" Observer,TFT
 
 BO_ 1892 T7_Power_764: 8 ECU
  SG_ Hyp_Voltage_State : 7|24@0+ (1,0) [0|16777215] "" Observer
@@ -184,9 +179,9 @@ BO_ 1901 Hyp_State_76D: 8 Unknown
  SG_ Hyp_B0_Flag : 6|1@0+ (1,0) [0|1] "" Observer
  SG_ Hyp_Warmup_Idle_B6 : 48|8@1+ (1,0) [0|255] "" Observer
 
-BO_ 1902 Hyp_Unknown_76E: 8 Unknown
- SG_ Hyp_B1 : 8|8@1+ (1,0) [0|255] "" Observer
- SG_ Hyp_B2 : 16|8@1+ (1,0) [0|255] "" Observer
+BO_ 1902 Match_PWR_76E: 8 ECU
+ SG_ Match_PWR_Mode_B1 : 8|8@1+ (1,0) [0|255] "" Observer,TFT
+ SG_ Hyp_B2_76E : 16|8@1+ (1,0) [0|255] "" Observer
 
 BO_ 2016 T7_UDS_Req_7E0: 8 CCU
  SG_ Hyp_UDS_Req_Data : 7|64@0+ (1,0) [0|0] "" Observer
@@ -196,8 +191,8 @@ BO_ 2024 T7_UDS_Resp_7E8: 8 ECU
  SG_ Hyp_UDS_Resp_Payload : 15|56@0+ (1,0) [0|0] "" Observer
 
 
-CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-12-01 r2). Not OEM ground truth. Derived exclusively from passive listen-only observations on the target 2025 Yamaha Tenere 700 Euro5+ (with quick shifter, without cruise control).";
-CM_ BO_ 636 "MATCH: RPM raw*100/256 against 61 01 (MAE ~3 rpm); B2 rear wheel pulses (10ms); shift gear B4 bits0-2; ECU gear B3 bits5-7. Former B3 bit5=sidestand claim is rejected. Remaining bits are unverified.";
+CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-12-14 r3). Not OEM ground truth. Passive listen-only on 2025 T7 Euro5+ (quick shifter, no cruise). Road datasets: first road (2026-11) + second road FDR00026 (2026-12).";
+CM_ BO_ 636 "MATCH: rpm=raw(B0B1 BE16)*100/256 (reject raw*0.4); vs 61 01 MAE ~3 rpm and 5th/6th gear speed cross-check. B2 rear pulses. shiftGear=B4&0x1F (0=N,1-6,7=between; bit5=road flag HYP). ECU gear B3 bits5-7. B3 bit5 sidestand NEG.";
 CM_ BO_ 675 "NEG on this tap: fixed 00 08 00 00 00 00 00 00 throughout the first road dataset. Leave unused.";
 CM_ BO_ 899 "NEG on this tap: fixed 00 FF FF 00 00 00 00 10 throughout the first road dataset. Not vehicle speed or brake.";
 CM_ BO_ 1298 "MATCH: coolant B0 and ambient/IAT B1; T_degC = raw*0.625 - 30.";
@@ -211,19 +206,19 @@ CM_ BO_ 1873 "HYP (100Hz): B6&0x60=0x60 in neutral-dominant periods and 0x20 in 
 CM_ BO_ 1877 "HYP (20Hz): B5 bit4 (0x10) acts as throttle gate (85% during enrichment, 3% during fuel cut). (B2,B6)=(0x10,0x01) appears only during closed-loop operation.";
 CM_ BO_ 1878 "MATCH rear wheel speed 20Hz. raw = Top*4096 + Hi*256 + Mid*16 + Lo; km/h = raw/100.";
 CM_ BO_ 1879 "HYP strong (20Hz): B4 bit0=fuel cut flag (91.5% during DFCO); B6=0x03=neutral stop idle flag (99.7% at N and v=0, asserts ~1.25s after stop, clears on 1st gear). Former lighting/high-beam hypothesis is rejected (NEG).";
-CM_ BO_ 1880 "HYP strong (20Hz): measured TPS raw=(B0hi<<8)|B2 and APS raw=(B7lo<<12)|(B6lo<<8)|B5. Percent scale unverified. Not injection pulse width or fuel flow (NEG).";
-CM_ BO_ 1881 "HYP strong (20Hz): commanded TPS raw=(B0hi<<4)|B2hi leads 0x758 measured TPS by ~50ms (r~0.989). B1=enrichment stage (1/2 only during enrichment), B2lo=warmup correction stage (drops 13 to 8 with coolant), B7=ignition advance band (0-3, r~0.84 vs 61 01 D11).";
+CM_ BO_ 1880 "MATCH (20Hz): TPS measured on B0. Closed=16, WOT peak=255 => pct=(B0-16)/(255-16)*100. Old nibble APS/TPS composite on this frame is rejected. Not injection/fuel flow (NEG).";
+CM_ BO_ 1881 "MATCH (20Hz): APS (grip demand) on B0. Closed=23, WOT peak=247 => pct=(B0-23)/(247-23)*100. Leads 0x758 TPS by ~40-50ms. B1 enrich stage, B2lo warmup corr, B7 ign band remain HYP.";
 CM_ BO_ 1887 "HYP strong B1 (10Hz): B1 bit4 (0x10)=power enrichment flag (74% during high-load OL, 0.7% CL, 0% DFCO). B2lo correlates with TPS (r~0.75). NOT accumulated fuel counter (NEG).";
 CM_ BO_ 1888 "HYP (10Hz): B4 and B6lo step 0 to 15 after warmup (coolant >= ~68 degC), likely learning/monitor progress. Remaining bytes belong to digital state pack with 0x761.";
 CM_ BO_ 1889 "HYP (10Hz): one-way latching state vector (~13 distinct payloads). Not continuous wheel speed. Requires ABS toggle road test.";
 CM_ BO_ 1890 "NEG on this tap: always all-zero throughout the first road dataset. Leave unused.";
-CM_ BO_ 1891 "MATCH B6 (10Hz): QS shift transient (01=steady, 02=upshift ~0.1-0.2s, 03=downshift). HYP B4=0x80: appears only during high-speed/high-load closed-loop; 16/26 transitions enter enrichment within 15s with slightly retarded ignition (likely accel-transient torque/ignition control).";
+CM_ BO_ 1891 "MATCH (10Hz): B6 01=QS up/down permit standby; 02=up NotReady ~0.2s; 03=down NotReady ~0.2s (dash QS display matched FDR00026). B4 bit7=QS operation enabled. Old B4=0x80 accel-transient hypothesis superseded for QS labeling.";
 CM_ BO_ 1892 "MATCH: battery/charging power state. NOT fuel level (NEG).";
 CM_ BO_ 1893 "MATCH front wheel speed 10Hz. raw = Top*4096 + Hi*256 + Mid*16 + Lo; km/h = raw/100. B1 bits0-2 = ECU gear echo.";
 CM_ BO_ 1897 "HYP (2Hz): B1 bit4=cold open-loop (100% when 61 01 D26=1). B4 0x00->0x30 transitions at coolant 80.0 degC (warmup stage). B4 bit7 (0x30->0xB0) asserted once at ~79 km / ~3 L from full tank and held to end of drive: strong candidate for dash fuel gauge 6->5 segment drop (matches observed 1-segment drop). B1 low nibble (5->4->3) remains under review.";
 CM_ BO_ 1898 "MATCH nibble copies of 0x512 temperatures. water raw=(B2lo<<4)|B5lo; air raw=(B0hi<<4)|B2hi; T_degC = raw*0.625 - 30.";
 CM_ BO_ 1901 "NEG cruise control (not equipped on target bike). HYP (2Hz): B6=0x04 appears only during cold (<50 degC) neutral stop; 0x06=normal; 0x05=short driving pulse.";
-CM_ BO_ 1902 "HYP (2Hz): fixed in first road dataset (B1=0x00, B2=0x10). PWR/theme candidate, unverified.";
+CM_ BO_ 1902 "MATCH (2Hz): B1 PWR mode 00=SPORT, 01=EXPLORE (FDR00026 operator log). Mirrors 0x27C B4 bits6-7.";
 CM_ BO_ 2016 "OBS: UDS requests from CCU (passive listen-only; no TX needed). Observed on road: 10 03, 21 01, 21 48, 3E 80, and ISO-TP Flow Control 30 00 00. Mode 01 PID and UDS 22 were 0 frames.";
 CM_ BO_ 2024 "UDS/ISO-TP response transport. MATCH: 61 48 odometer (0.1 km/count); 61 01 (len 0x23, 33 data bytes D0-D32): D0-D1 RPM, D2 speed, D14-D15 coolant (raw/256-30), D19 gear (D19-128). HYP strong: D3-D4 injection pulse width (floor ~309=dead time), D16 intake vacuum, D26 fuel status (1=cold OL, 2=CL, 4=DFCO/enrich OL), D27 calculated load (/255). Fuel estimation by PW (D3-D4) and Load (D26/D27) agree at r~0.98 (~2% total diff); awaits real-world calibration. Former D26-D27 16-bit PW and CF22 fuel counter claims are rejected (NEG).";
 
@@ -233,7 +228,8 @@ VAL_ 636 Hyp_Starter_Bit 0 "OFF_hyp" 1 "Cranking_hyp" ;
 VAL_ 1879 Hyp_Fuel_Cut_Flag 0 "Normal_hyp" 1 "Fuel_Cut_hyp" ;
 VAL_ 1879 Hyp_Neutral_Stop_Idle 0 "Running_or_InGear_hyp" 3 "Neutral_Stop_Idle_hyp" ;
 VAL_ 1887 Hyp_Power_Enrich_Flag 0 "Normal_hyp" 1 "Power_Enrichment_hyp" ;
-VAL_ 1891 Match_QS_Shift_Transient 1 "Steady_or_in_gear" 2 "Upshift_pulse" 3 "Downshift_pulse" ;
+VAL_ 1891 Match_QS_Shift_State_B6 1 "QS_permit_standby" 2 "Up_NotReady" 3 "Down_NotReady" ;
+VAL_ 1902 Match_PWR_Mode_B1 0 "SPORT" 1 "EXPLORE" ;
 VAL_ 1897 Hyp_Cold_OpenLoop_B1Bit4 0 "Not_Cold_OL_hyp" 1 "Cold_OpenLoop_hyp" ;
 VAL_ 1897 Hyp_Fuel_Seg1Drop_B4Bit7 0 "Full_Seg6_hyp" 1 "Drop1_Seg5_hyp" ;
 VAL_ 1901 Hyp_Warmup_Idle_B6 4 "Cold_Neutral_Stop_hyp" 5 "Driving_ShortPulse_hyp" 6 "Normal_hyp" ;
