@@ -196,7 +196,7 @@ BO_ 2024 T7_UDS_Resp_7E8: 8 ECU
  SG_ Hyp_UDS_Resp_Payload : 15|56@0+ (1,0) [0|0] "" Observer
 
 
-CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-12-14 r3). Not OEM ground truth. Passive listen-only on 2025 T7 Euro5+ (quick shifter, no cruise). Road datasets: first road (2026-11) + second road FDR00026 (2026-12).";
+CM_ "EURO5+ TARGET-VEHICLE CATALOG (2026-12-14 r3). Not OEM ground truth. Passive listen-only on 2025 T7 Euro5+ (quick shifter, no cruise). Road datasets: first road (2026-11) + second on-road dataset (2026-12).";
 CM_ BO_ 636 "MATCH: rpm=raw(B0B1 BE16)*100/256 (reject raw*0.4); vs 61 01 MAE ~3 rpm and 5th/6th gear speed cross-check. B2 rear pulses. shiftGear=B4&0x1F (0=N,1-6,7=between; bit5=road flag HYP). ECU gear B3 bits5-7. B3 bit5 sidestand NEG.";
 CM_ BO_ 675 "NEG on this tap: fixed 00 08 00 00 00 00 00 00 throughout the first road dataset. Leave unused.";
 CM_ BO_ 899 "NEG on this tap: fixed 00 FF FF 00 00 00 00 10 throughout the first road dataset. Not vehicle speed or brake.";
@@ -217,14 +217,14 @@ CM_ BO_ 1887 "HYP strong B1 (10Hz): B1 bit4 (0x10)=power enrichment flag (74% du
 CM_ BO_ 1888 "HYP (10Hz): B4 and B6lo step 0 to 15 after warmup (coolant >= ~68 degC), likely learning/monitor progress. Remaining bytes belong to digital state pack with 0x761.";
 CM_ BO_ 1889 "HYP (10Hz): one-way latching state vector (~13 distinct payloads). Not continuous wheel speed. Requires ABS toggle road test.";
 CM_ BO_ 1890 "NEG on this tap: always all-zero throughout the first road dataset. Leave unused.";
-CM_ BO_ 1891 "MATCH (10Hz): B6 01=QS up/down permit standby; 02=up NotReady ~0.2s; 03=down NotReady ~0.2s (dash QS display matched FDR00026). B4 bit7=QS operation enabled. Old B4=0x80 accel-transient hypothesis superseded for QS labeling.";
+CM_ BO_ 1891 "MATCH (10Hz): B6 01=QS up/down permit standby; 02=up NotReady ~0.2s; 03=down NotReady ~0.2s (dash QS display matched second road dataset). B4 bit7=QS operation enabled. Old B4=0x80 accel-transient hypothesis superseded for QS labeling.";
 CM_ BO_ 1892 "MATCH: battery/charging power state. NOT fuel level (NEG).";
 CM_ BO_ 1893 "MATCH front wheel speed 10Hz. raw = Top*4096 + Hi*256 + Mid*16 + Lo; km/h = raw/100. B1 bits0-2 = ECU gear echo.";
 CM_ BO_ 1897 "HYP (2Hz): B1 bit4=cold open-loop (100% when 61 01 D26=1). B4 0x00->0x30 transitions at coolant 80.0 degC (warmup stage). B4 bit7 (0x30->0xB0) asserted once at ~79 km / ~3 L from full tank and held to end of drive: strong candidate for dash fuel gauge 6->5 segment drop (matches observed 1-segment drop). B1 low nibble (5->4->3) remains under review.";
-CM_ BO_ 1898 "MATCH nibble copies of 0x512 temperatures. water raw=(B2lo<<4)|B5lo; air raw=(B0hi<<4)|B2hi; T_degC = raw*0.625 - 30. MATCH (FDR00026): B4=0..9 = grip-heater menu custom level 1..10 (dash display ~= B4+1, tentative). B4 lo2bit joy-stage hypothesis rejected.";
-CM_ BO_ 1899 "MATCH (FDR00026): B4 lower 2 bits = grip heater joystick OFF(0) + 3 stages(1/2/3), bidirectional wrap. B0 high nibble tracks coolant band (thermal HYP, not fuel level). Former monotonic 0x760 stage hypothesis NEG.";
+CM_ BO_ 1898 "MATCH nibble copies of 0x512 temperatures. water raw=(B2lo<<4)|B5lo; air raw=(B0hi<<4)|B2hi; T_degC = raw*0.625 - 30. MATCH (second road): B4=0..9 = grip-heater menu custom level 1..10 (dash display ~= B4+1, tentative). B4 lo2bit joy-stage hypothesis rejected.";
+CM_ BO_ 1899 "MATCH (second road): B4 lower 2 bits = grip heater joystick OFF(0) + 3 stages(1/2/3), bidirectional wrap. B0 high nibble tracks coolant band (thermal HYP, not fuel level). Former monotonic 0x760 stage hypothesis NEG.";
 CM_ BO_ 1901 "NEG cruise control (not equipped on target bike). HYP (2Hz): B6=0x04 appears only during cold (<50 degC) neutral stop; 0x06=normal; 0x05=short driving pulse.";
-CM_ BO_ 1902 "MATCH (2Hz): B1 PWR mode 00=SPORT, 01=EXPLORE (FDR00026 operator log). Mirrors 0x27C B4 bits6-7.";
+CM_ BO_ 1902 "MATCH (2Hz): B1 PWR mode 00=SPORT, 01=EXPLORE (second road operator log). Mirrors 0x27C B4 bits6-7.";
 CM_ BO_ 2016 "OBS: UDS requests from CCU (passive listen-only; no TX needed). Observed on road: 10 03, 21 01, 21 48, 3E 80, and ISO-TP Flow Control 30 00 00. Mode 01 PID and UDS 22 were 0 frames.";
 CM_ BO_ 2024 "UDS/ISO-TP response transport. MATCH: 61 48 odometer (0.1 km/count); 61 01 (len 0x23, 33 data bytes D0-D32): D0-D1 RPM, D2 speed, D14-D15 coolant (raw/256-30), D19 gear (D19-128). HYP strong: D3-D4 injection pulse width (floor ~309=dead time), D16 intake vacuum, D26 fuel status (1=cold OL, 2=CL, 4=DFCO/enrich OL), D27 calculated load (/255). Fuel estimation by PW (D3-D4) and Load (D26/D27) agree at r~0.98 (~2% total diff); awaits real-world calibration. Former D26-D27 16-bit PW and CF22 fuel counter claims are rejected (NEG).";
 
